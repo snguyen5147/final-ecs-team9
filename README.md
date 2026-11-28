@@ -1,15 +1,25 @@
-# ECS Control Center - Team 9
+# ecs-team9
+# Elevator Control System - Team 9
 
-Control Center for the Elevator Control System (CS 460, Team 9).
-The Control Center decides where the elevators go. See the SAD for the full design.
-
-## Structure
-- `src/ControlCenter/Main.java` - entry point. Creates the Software Bus, Fire Alarm, Cabin Calls, Floor Panels, Elevators, and the Manager, and starts the Manager.
-- `src/ControlCenter/Manager.java` - holds the components and runs the control loop. Each step of the SAD logic has its own method.
+CS 460 Software Engineering, Fall 2026
 
 ## Team
-- Santiago Rivera (manager)
-- Michelle Flores
-- Sang Nguyen
-- Swastika Dawadi
-- Aditya Dev
+
+- Santiago Rivera (Manager) - [santiagorivera@unm.edu]
+- Michelle Flores - [miche00@unm.edu]
+- Sang Nguyen - [snguyen5001@gmail.com]
+- Swastika Dawadi - [dawadiswastika05@gmail.com]
+- Aditya Dev - [adityadev828@gmail.com]
+
+## About
+
+A software Elevator Control System (ECS) that controls 4 elevators in a 10-floor building. Supports car and hall floor requests, door safety (obstruction and weight sensors), fire alarm recall, firefighter manual control, and a building manager control panel. See `/resources` for the full Requirements Definition Document (RDD) and future design docs.
+
+## Repo structure
+
+- `/resources` - RDD, SRS, design diagrams, meeting notes
+- `/src` - Java source (Maven project)
+
+## Status
+
+Requirements phase completed

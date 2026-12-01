@@ -1,7 +1,7 @@
 package MotionSimulation.motionmechanics;
 
 import SoftwareBus.Message;
-import MotionSimulation.bus.SoftwareBusWrapper;
+import MotionSimulation.common.SoftwareBusWrapper;
 import MotionSimulation.common.*;
 
 import java.util.Random;

@@ -1,6 +1,6 @@
 package MotionSimulation.gui;
 
-import MotionSimulation.bus.SoftwareBusWrapper;
+import MotionSimulation.common.SoftwareBusWrapper;
 import MotionSimulation.common.BuildingConfig;
 import MotionSimulation.common.BuildingConfigFactory;
 import MotionSimulation.common.SoftwareBusApi;

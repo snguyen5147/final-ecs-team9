@@ -38,7 +38,6 @@ public class Elevators {
             direction[i] = Direction.STOPPED;
             powered[i] = true;
             pendingStops[i] = new TreeSet<>();
-            bus.subscribe(id, Topics.ARRIVED, i);
         }
     }
 
@@ -215,8 +214,17 @@ public class Elevators {
                 int[] body = message.body();
 
                 if (body.length > 0) {
-                    int floor = body[0];
-                    updateCurrentFloor(elevator, floor);
+                    int floor = body[0] >> 2;
+
+                    boolean stopped = (body[0] & 2) != 0;
+
+                    //only update floor when stopped
+                    if(stopped) {
+                        updateCurrentFloor(elevator, floor);
+
+                        System.out.println("Elevator " + elevator + ": Confirmed arrival at floor " + floor);
+                    }
+
                 }
             }
         }

@@ -11,7 +11,7 @@ public final class DoorProtocol {
 
     // door commands carried in SoftwareBus messages
     public static final int OPEN = 1;
-    public static final int CLOSE = 2;
+    public static final int CLOSE = 0;
 
     // internal door states reported through SoftwareBus
     public static final int OPENING = 1;

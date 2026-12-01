@@ -60,7 +60,7 @@ public class VirtualCabin2 implements CabinApi {
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {
-                IO.println("Virtual cabin interrupted, shutting down...");
+                System.out.println("Virtual cabin interrupted, shutting down...");
                 return;
             }
         }
@@ -119,9 +119,9 @@ public class VirtualCabin2 implements CabinApi {
             // Reset the deadline. Handlers will set a new deadline if needed.
             deadlineNs = -1;
             switch (state) {
-                case State.Transiting _ -> beginStopping();
-                case State.Stopping _ -> nudgeTowardDest();
-                case State.StoppedAt _ -> {}
+                case State.Transiting s -> beginStopping();
+                case State.Stopping s -> nudgeTowardDest();
+                case State.StoppedAt s -> {}
             }
         }
     }

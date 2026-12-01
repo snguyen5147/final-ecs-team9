@@ -107,7 +107,7 @@ public class MockMotionController implements Tickable {
         destinationFloor = destFloor;
         int nFloors = Math.abs(currentFloor - destFloor);
         Direction dir = (currentFloor - destFloor) > 0 ? Direction.DOWN : Direction.UP;
-        IO.println("[MockMotionController] travelToFloor(" + destFloor + ")");
+        System.out.println("[MockMotionController] travelToFloor(" + destFloor + ")");
         travel(dir, nFloors);
     }
 

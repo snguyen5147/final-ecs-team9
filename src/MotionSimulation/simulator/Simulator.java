@@ -117,7 +117,7 @@ public class Simulator {
         // Record alignment changes (for the bus).
         if (simulationState.lowerSensorState() != lower || simulationState.upperSensorState() != upper) {
             motionEvents.add(AlignmentChange.from(lower, upper));
-            IO.println("POS = " + elevatorState.pos() + ", " + AlignmentChange.from(lower, upper));
+            System.out.println("POS = " + elevatorState.pos() + ", " + AlignmentChange.from(lower, upper));
         }
 
         // Record stopped changes (for the bus).
@@ -255,7 +255,7 @@ public class Simulator {
     //it is an error to nudge if the velocity != 0.0
     private ElevatorState nudgeElevator(ElevatorState currentState, Direction direction) {
         if(currentState.velocity()!=0.0) {
-            IO.println("it is an error to nudge if the velocity != 0.0");
+            System.out.println("it is an error to nudge if the velocity != 0.0");
             return currentState;
         }
         double sign = 1;

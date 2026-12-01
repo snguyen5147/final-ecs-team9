@@ -23,14 +23,14 @@ public class ManualControlCenter {
         UUID id = bus.register();
         Scanner in = new Scanner(System.in);
 
-        IO.println("Commands: s<floor> = service, g<floor> = go to, q = quit");
+        System.out.println("Commands: s<floor> = service, g<floor> = go to, q = quit");
         while (in.hasNextLine()) {
             String line = in.nextLine().trim().toLowerCase();
             if (line.equals("q")) {
                 break;
             }
             if (line.length() < 2) {
-                IO.println("Unrecognized command: " + line);
+                System.out.println("Unrecognized command: " + line);
                 continue;
             }
 
@@ -38,20 +38,20 @@ public class ManualControlCenter {
             try {
                 floor = Integer.parseInt(line.substring(1));
             } catch (NumberFormatException e) {
-                IO.println("Bad floor number: " + line.substring(1));
+                System.out.println("Bad floor number: " + line.substring(1));
                 continue;
             }
 
             switch (line.charAt(0)) {
                 case 's' -> {
                     bus.publish(id, new ServiceMessage(floor).toMsg(ELEV_NUM));
-                    IO.println("Sent: service floor " + floor);
+                    System.out.println("Sent: service floor " + floor);
                 }
                 case 'g' -> {
                     bus.publish(id, new GoToMessage(floor).toMsg(ELEV_NUM));
-                    IO.println("Sent: go to floor " + floor);
+                    System.out.println("Sent: go to floor " + floor);
                 }
-                default -> IO.println("Unrecognized command: " + line);
+                default -> System.out.println("Unrecognized command: " + line);
             }
         }
         System.exit(0);

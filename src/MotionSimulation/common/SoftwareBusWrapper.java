@@ -46,8 +46,8 @@ public class SoftwareBusWrapper implements SoftwareBusApi {
     public Message getMsg(UUID id, int topic, int subtopic) {
         Message msg = bus.getMsg(id, topic, subtopic);
         if (msg != null) {
-            IO.println("--- TOPIC = " + Topic.decode(topic) + " ---");
-            IO.println(msg);
+            System.out.println("--- TOPIC = " + Topic.decode(topic) + " ---");
+            System.out.println(msg);
         }
         return msg;
     }

@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 
-import static Simulator.DoorGrid.*;
+import static Door.Simulator.DoorGrid.*;
 
 public class DoorsGUI extends Pane implements DoorPanels {
 

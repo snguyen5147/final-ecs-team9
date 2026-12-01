@@ -23,7 +23,11 @@ import javafx.stage.Stage;
  */
 public class Main extends Application implements TestHarness.Windows {
 
-    private final SoftwareBus bus = new SoftwareBus();
+    // shared SoftwareBus router configuration
+    private static final String ROUTER_IP = "127.0.0.1";
+    private static final int ROUTER_PORT = 5001;
+    // shared Software Bus connection
+    private final SoftwareBus bus = new SoftwareBus(ROUTER_IP, ROUTER_PORT);
     private final Map<String, Stage> windows = new HashMap<>();
 
     @Override

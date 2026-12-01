@@ -22,9 +22,9 @@ public final class Main {
         double doorSpeed = 3000.0;
 
         // connection and testing options
-        boolean useRouter = false;
+        boolean useRouter = true;
         // CHANGE TO 'false' TO DEACTIVE TEST
-        boolean runTest = true;
+        boolean runTest = false;
 
         // create Software Bus connection
         SoftwareBus bus;

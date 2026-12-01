@@ -12,15 +12,12 @@ import java.util.UUID;
 public class Main {
 
     public static void main(String[] args) {
-        SoftwareBus bus;
-        if (args.length == 2) {
-            bus = new SoftwareBus(args[0], Integer.parseInt(args[1]));
-        } else if (args.length == 0) {
-            bus = new SoftwareBus();
-        } else {
-            System.err.println("Usage: Main [router-ip router-port]");
-            return;
-        }
+
+        // SoftwareBus router configuration
+        String routerIp = "127.0.0.1";
+        int routerPort = 5001;
+        // connect to the shared SoftwareBus router
+        SoftwareBus bus = new SoftwareBus(routerIp, routerPort);
 
         FireAlarm fireAlarm = new FireAlarm(bus);
         CabinCalls cabinCalls = new CabinCalls(bus);

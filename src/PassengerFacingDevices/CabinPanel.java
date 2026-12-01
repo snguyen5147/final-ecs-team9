@@ -1,5 +1,6 @@
 package PassengerFacingDevices;
 
+import SoftwareBus.Message;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -14,6 +15,8 @@ import javafx.scene.shape.Line;
 import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 
+import java.util.UUID;
+
 /**
  * Cabin panel.
  *
@@ -27,8 +30,8 @@ public class CabinPanel extends VBox {
     private static final double MIDDLE = 82;
     private static final double KEY_ANGLE = 35;
 
-    private final SoftwareBus bus;
-    private final int busId;
+    private final SoftwareBusWrapper bus;
+    private final UUID busId;
     private final int elevator;
 
     private final Label floorLabel = PanelParts.label("1", 40, PanelParts.TEXT);
@@ -44,7 +47,7 @@ public class CabinPanel extends VBox {
     private Pfd.Message message = Pfd.Message.NONE;
     private Pfd.KeyPosition key = Pfd.KeyPosition.NORMAL;
 
-    public CabinPanel(SoftwareBus bus, int elevator) {
+    public CabinPanel(SoftwareBusWrapper bus, int elevator) {
         super(22);
         this.bus = bus;
         this.elevator = elevator;
@@ -149,31 +152,33 @@ public class CabinPanel extends VBox {
 
     private void floorButtonPressed(int floor) {
         buttons[floor].setLit(true);
-        bus.publish(busId, new SoftwareBus.BusMessage(Pfd.CABIN_FLOOR_BUTTON_PRESSED, elevator, floor));
+        bus.publish(busId, new Message(Pfd.CABIN_FLOOR_BUTTON_PRESSED, elevator, new int[]{floor}));
     }
 
     private void keySwitchMode(Pfd.KeyPosition mode) {
-        bus.publish(busId, new SoftwareBus.BusMessage(Pfd.CABIN_KEY_SWITCH, elevator, mode.ordinal()));
+        bus.publish(busId, new Message(Pfd.CABIN_KEY_SWITCH, elevator, new int[]{mode.ordinal()}));
     }
 
-    private void handle(SoftwareBus.BusMessage m) {
+    private void handle(Message m) {
+        int body = m.body()[0];
+
         switch (m.topic()) {
-            case Pfd.CABIN_SET_FLOOR -> setFloor(m.body());
+            case Pfd.CABIN_SET_FLOOR -> setFloor(body);
             case Pfd.CABIN_SET_DIRECTION -> {
-                Pfd.Direction dir = Pfd.decode(Pfd.Direction.class, m.body());
+                Pfd.Direction dir = Pfd.decode(Pfd.Direction.class, body);
                 if (dir != null) {
                     setDirection(dir);
                 }
             }
             case Pfd.CABIN_SET_MESSAGE -> {
-                Pfd.Message msg = Pfd.decode(Pfd.Message.class, m.body());
+                Pfd.Message msg = Pfd.decode(Pfd.Message.class, body);
                 if (msg != null) {
                     setMessage(msg);
                 }
             }
-            case Pfd.CABIN_SET_BUTTON_LIGHT -> setButtonLight(Math.abs(m.body()), m.body() > 0);
+            case Pfd.CABIN_SET_BUTTON_LIGHT -> setButtonLight(Math.abs(body), body > 0);
             case Pfd.CABIN_CLEAR_BUTTON_LIGHTS -> clearButtonLights();
-            case Pfd.CABIN_SET_BUZZER -> setBuzzer(m.body() != 0);
+            case Pfd.CABIN_SET_BUZZER -> setBuzzer(body != 0);
             default -> {
             }
         }

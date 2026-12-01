@@ -15,7 +15,7 @@ public class CabinPanelSelector extends StackPane {
     private final CabinPanel[] panels = new CabinPanel[Pfd.ELEVATORS + 1];
     private int shown;
 
-    public CabinPanelSelector(SoftwareBus bus, int startElevator) {
+    public CabinPanelSelector(SoftwareBusWrapper bus, int startElevator) {
         for (int elevator = 1; elevator <= Pfd.ELEVATORS; elevator++) {
             panels[elevator] = new CabinPanel(bus, elevator);
             getChildren().add(panels[elevator]);

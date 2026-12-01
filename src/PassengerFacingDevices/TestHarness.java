@@ -5,6 +5,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Locale;
 
+import java.util.UUID;
+import SoftwareBus.Message;
+
 /**
  * Mock manager for testing the panels without the rest of the system.
  *
@@ -55,16 +58,26 @@ public class TestHarness {
               send <topic> <subtopic> <body>          (any raw bus message)
               help""";
 
-    private final SoftwareBus bus;
+    private final SoftwareBusWrapper bus;
     private final Windows windows;
-    private final int busId;
+    private final UUID busId;
 
-    public TestHarness(SoftwareBus bus, Windows windows) {
+    public TestHarness(SoftwareBusWrapper bus, Windows windows) {
         this.bus = bus;
         this.windows = windows;
         this.busId = bus.register();
+
         for (int topic : EVENTS) {
-            bus.subscribe(busId, topic, SoftwareBus.ALL);
+            for (int subtopic = 1; subtopic <= Pfd.FLOORS; subtopic++) {
+                // Cabin events use elevator numbers, hall events use floor numbers.
+                if (topic == Pfd.CABIN_FLOOR_BUTTON_PRESSED || topic == Pfd.CABIN_KEY_SWITCH) {
+                    if (subtopic <= Pfd.ELEVATORS) {
+                        bus.subscribe(busId, topic, subtopic);
+                    }
+                } else {
+                    bus.subscribe(busId, topic, subtopic);
+                }
+            }
         }
     }
 
@@ -78,11 +91,20 @@ public class TestHarness {
     private void listen() {
         while (true) {
             for (int topic : EVENTS) {
-                SoftwareBus.BusMessage message;
-                while ((message = bus.getMessage(busId, topic, SoftwareBus.ALL)) != null) {
-                    System.out.println("Test harness received " + describe(message) + "  " + raw(message));
+                int max = (topic == Pfd.CABIN_FLOOR_BUTTON_PRESSED
+                        || topic == Pfd.CABIN_KEY_SWITCH)
+                        ? Pfd.ELEVATORS : Pfd.FLOORS;
+
+                for (int subtopic = 1; subtopic <= max; subtopic++) {
+                    Message message;
+
+                    while ((message = bus.getMsg(busId, topic, subtopic)) != null) {
+                        System.out.println("Test harness received " + describe(message) + "  " + raw(message)
+                        );
+                    }
                 }
             }
+
             try {
                 Thread.sleep(20);
             } catch (InterruptedException e) {
@@ -91,13 +113,15 @@ public class TestHarness {
         }
     }
 
-    private static String describe(SoftwareBus.BusMessage m) {
+    private static String describe(Message m) {
+        int body = m.body()[0];
+
         return switch (m.topic()) {
             case Pfd.CABIN_FLOOR_BUTTON_PRESSED ->
-                    "from elevator " + m.subtopic() + " cabin panel: floorButtonPressed(" + m.body() + ")";
+                    "from elevator " + m.subtopic() + " cabin panel: floorButtonPressed(" + body + ")";
             case Pfd.CABIN_KEY_SWITCH ->
                     "from elevator " + m.subtopic() + " cabin panel: keySwitchMode("
-                            + Pfd.decode(Pfd.KeyPosition.class, m.body()) + ")";
+                            + Pfd.decode(Pfd.KeyPosition.class, body) + ")";
             case Pfd.HALL_UP_BUTTON_PRESSED -> "from floor " + m.subtopic() + " hall panel: upButtonPressed()";
             case Pfd.HALL_DOWN_BUTTON_PRESSED -> "from floor " + m.subtopic() + " hall panel: downButtonPressed()";
             case Pfd.HALL_FIRE_ALARM_PRESSED -> "from floor " + m.subtopic() + " hall panel: fireAlarmPressed()";
@@ -105,8 +129,8 @@ public class TestHarness {
         };
     }
 
-    private static String raw(SoftwareBus.BusMessage m) {
-        return "[topic " + m.topic() + ", subtopic " + m.subtopic() + ", body " + m.body() + "]";
+    private static String raw(Message m) {
+        return "[topic " + m.topic() + ", subtopic " + m.subtopic() + ", body " + m.body()[0] + "]";
     }
 
     private void readConsole() {
@@ -127,7 +151,7 @@ public class TestHarness {
                             return;
                         }
                         default -> {
-                            SoftwareBus.BusMessage message = parse(words);
+                            Message message = parse(words);
                             bus.publish(busId, message);
                             System.out.println("Test harness sent " + raw(message));
                         }
@@ -151,42 +175,41 @@ public class TestHarness {
         }
     }
 
-    private static SoftwareBus.BusMessage parse(String[] w) {
+    private static Message parse(String[] w) {
         switch (w[0]) {
             case "send":
-                return new SoftwareBus.BusMessage(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]));
+                return new Message(Integer.parseInt(w[1]), Integer.parseInt(w[2]), new int[]{Integer.parseInt(w[3])});
             case "cabin": {
                 int elevator = number(w[1], 0, Pfd.ELEVATORS);
                 return switch (w[2]) {
-                    case "floor" -> new SoftwareBus.BusMessage(Pfd.CABIN_SET_FLOOR, elevator, number(w[3], 1, Pfd.FLOORS));
-                    case "direction" -> new SoftwareBus.BusMessage(Pfd.CABIN_SET_DIRECTION, elevator, choice(Pfd.Direction.class, w[3]));
-                    case "message" -> new SoftwareBus.BusMessage(Pfd.CABIN_SET_MESSAGE, elevator, choice(Pfd.Message.class, w[3]));
+                    case "floor" -> new Message(Pfd.CABIN_SET_FLOOR, elevator, new int[]{number(w[3], 1, Pfd.FLOORS)});
+                    case "direction" -> new Message(Pfd.CABIN_SET_DIRECTION, elevator, new int[]{choice(Pfd.Direction.class, w[3])});
+                    case "message" -> new Message(Pfd.CABIN_SET_MESSAGE, elevator, new int[]{choice(Pfd.Message.class, w[3])});
                     case "light" -> {
                         int floor = number(w[3], 1, Pfd.FLOORS);
-                        yield new SoftwareBus.BusMessage(Pfd.CABIN_SET_BUTTON_LIGHT, elevator, onOff(w[4]) == 1 ? floor : -floor);
+                        yield new Message(Pfd.CABIN_SET_BUTTON_LIGHT, elevator, new int[]{onOff(w[4]) == 1 ? floor : -floor});
                     }
-                    case "clearlights" -> new SoftwareBus.BusMessage(Pfd.CABIN_CLEAR_BUTTON_LIGHTS, elevator, 0);
-                    case "buzzer" -> new SoftwareBus.BusMessage(Pfd.CABIN_SET_BUZZER, elevator, onOff(w[3]));
+                    case "clearlights" -> new Message(Pfd.CABIN_CLEAR_BUTTON_LIGHTS, elevator, new int[]{0});
+                    case "buzzer" -> new Message(Pfd.CABIN_SET_BUZZER, elevator, new int[]{onOff(w[3])});
                     default -> throw new IllegalArgumentException(w[2]);
                 };
             }
             case "hall": {
                 int floor = number(w[1], 0, Pfd.FLOORS);
                 return switch (w[2]) {
-                    case "uplight" -> new SoftwareBus.BusMessage(Pfd.HALL_SET_UP_LIGHT, floor, onOff(w[3]));
-                    case "downlight" -> new SoftwareBus.BusMessage(Pfd.HALL_SET_DOWN_LIGHT, floor, onOff(w[3]));
-                    case "fire" -> new SoftwareBus.BusMessage(Pfd.HALL_SET_FIRE_LIGHT, floor, onOff(w[3]));
-                    case "chime" -> new SoftwareBus.BusMessage(Pfd.HALL_PLAY_CHIME, floor, 0);
+                    case "uplight" -> new Message(Pfd.HALL_SET_UP_LIGHT, floor, new int[]{onOff(w[3])});
+                    case "downlight" -> new Message(Pfd.HALL_SET_DOWN_LIGHT, floor, new int[]{onOff(w[3])});
+                    case "fire" -> new Message(Pfd.HALL_SET_FIRE_LIGHT, floor, new int[]{onOff(w[3])});
+                    case "chime" -> new Message(Pfd.HALL_PLAY_CHIME, floor, new int[]{0});
                     default -> throw new IllegalArgumentException(w[2]);
                 };
             }
             case "row": {
                 int elevator = number(w[1], 1, Pfd.ELEVATORS);
                 return switch (w[2]) {
-                    case "floor" -> new SoftwareBus.BusMessage(Pfd.HALL_SET_ELEVATOR_FLOOR, elevator, number(w[3], 1, Pfd.FLOORS));
-                    case "direction" -> new SoftwareBus.BusMessage(Pfd.HALL_SET_ELEVATOR_DIRECTION, elevator,
-                            choice(Pfd.Direction.class, w[3]));
-                    case "outofservice" -> new SoftwareBus.BusMessage(Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE, elevator, onOff(w[3]));
+                    case "floor" -> new Message(Pfd.HALL_SET_ELEVATOR_FLOOR, elevator, new int[]{number(w[3], 1, Pfd.FLOORS)});
+                    case "direction" -> new Message(Pfd.HALL_SET_ELEVATOR_DIRECTION, elevator, new int[]{choice(Pfd.Direction.class, w[3])});
+                    case "outofservice" -> new Message(Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE, elevator, new int[]{onOff(w[3])});
                     default -> throw new IllegalArgumentException(w[2]);
                 };
             }

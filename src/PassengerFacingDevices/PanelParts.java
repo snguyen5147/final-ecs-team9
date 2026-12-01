@@ -1,6 +1,8 @@
 package PassengerFacingDevices;
 
+import java.util.UUID;
 import java.util.function.Consumer;
+import SoftwareBus.Message;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -104,18 +106,29 @@ final class PanelParts {
     }
 
     /** Polls the bus for the given topics on the JavaFX thread and hands each message to the handler. */
-    static void listen(SoftwareBus bus, int id, int subtopic, Consumer<SoftwareBus.BusMessage> handler, int... topics) {
+    static void listen(SoftwareBusWrapper bus, UUID id, int subtopic, Consumer<Message> handler, int... topics) {
+        listenForSubtopics(bus, id, new int[]{subtopic}, handler, topics);
+    }
+
+    static void listenForSubtopics(SoftwareBusWrapper bus, UUID id, int[] subtopics, Consumer<Message> handler, int... topics) {
         for (int topic : topics) {
-            bus.subscribe(id, topic, subtopic);
+            for (int subtopic : subtopics) {
+                bus.subscribe(id, topic, subtopic);
+            }
         }
+
         Timeline poll = new Timeline(new KeyFrame(Duration.millis(30), e -> {
             for (int topic : topics) {
-                SoftwareBus.BusMessage message;
-                while ((message = bus.getMessage(id, topic, subtopic)) != null) {
-                    handler.accept(message);
+                for (int subtopic : subtopics) {
+                    Message message;
+
+                    while ((message = bus.getMsg(id, topic, subtopic)) != null) {
+                        handler.accept(message);
+                    }
                 }
             }
         }));
+
         poll.setCycleCount(Animation.INDEFINITE);
         poll.play();
     }

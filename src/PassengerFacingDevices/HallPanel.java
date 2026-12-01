@@ -1,5 +1,6 @@
 package PassengerFacingDevices;
 
+import SoftwareBus.Message;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -11,6 +12,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Polygon;
 import javafx.util.Duration;
+
+import java.util.UUID;
 
 /**
  * Hall panel. It combines the hall displays and the hall call buttons: one row per elevator,
@@ -28,8 +31,8 @@ public class HallPanel extends VBox {
 
     static final double HEADER_HEIGHT = 75;
 
-    private final SoftwareBus bus;
-    private final int busId;
+    private final SoftwareBusWrapper bus;
+    private final UUID busId;
     private final int floor;
 
     private final ElevatorRow[] rows = new ElevatorRow[Pfd.ELEVATORS + 1];
@@ -41,7 +44,7 @@ public class HallPanel extends VBox {
     private final PauseTransition chimeLight = new PauseTransition(Duration.millis(800));
     private boolean fireOn;
 
-    public HallPanel(SoftwareBus bus, int floor) {
+    public HallPanel(SoftwareBusWrapper bus, int floor) {
         super(31);
         this.bus = bus;
         this.floor = floor;
@@ -92,7 +95,7 @@ public class HallPanel extends VBox {
 
         PanelParts.listen(bus, busId, floor, this::handle,
                 Pfd.HALL_SET_UP_LIGHT, Pfd.HALL_SET_DOWN_LIGHT, Pfd.HALL_SET_FIRE_LIGHT, Pfd.HALL_PLAY_CHIME);
-        PanelParts.listen(bus, busId, SoftwareBus.ALL, this::handle,
+        PanelParts.listenForSubtopics(bus, busId, new int[]{1, 2, 3, 4}, this::handle,
                 Pfd.HALL_SET_ELEVATOR_FLOOR, Pfd.HALL_SET_ELEVATOR_DIRECTION, Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE);
     }
 
@@ -155,32 +158,33 @@ public class HallPanel extends VBox {
 
     private void upButtonPressed() {
         upButton.setLit(true);
-        bus.publish(busId, new SoftwareBus.BusMessage(Pfd.HALL_UP_BUTTON_PRESSED, floor, 0));
+        bus.publish(busId, new Message(Pfd.HALL_UP_BUTTON_PRESSED, floor, new int[]{0}));
     }
 
     private void downButtonPressed() {
         downButton.setLit(true);
-        bus.publish(busId, new SoftwareBus.BusMessage(Pfd.HALL_DOWN_BUTTON_PRESSED, floor, 0));
+        bus.publish(busId, new Message(Pfd.HALL_DOWN_BUTTON_PRESSED, floor, new int[]{0}));
     }
 
     private void fireAlarmPressed() {
         setFireLight(true);
-        bus.publish(busId, new SoftwareBus.BusMessage(Pfd.HALL_FIRE_ALARM_PRESSED, floor, 0));
+        bus.publish(busId, new Message(Pfd.HALL_FIRE_ALARM_PRESSED, floor, new int[]{0}));
     }
 
-    private void handle(SoftwareBus.BusMessage m) {
+    private void handle(Message m) {
+        int body = m.body()[0];
         switch (m.topic()) {
-            case Pfd.HALL_SET_ELEVATOR_FLOOR -> setElevatorFloor(m.subtopic(), m.body());
+            case Pfd.HALL_SET_ELEVATOR_FLOOR -> setElevatorFloor(m.subtopic(), body);
             case Pfd.HALL_SET_ELEVATOR_DIRECTION -> {
-                Pfd.Direction dir = Pfd.decode(Pfd.Direction.class, m.body());
+                Pfd.Direction dir = Pfd.decode(Pfd.Direction.class, body);
                 if (dir != null) {
                     setElevatorDirection(m.subtopic(), dir);
                 }
             }
-            case Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE -> setElevatorOutOfService(m.subtopic(), m.body() != 0);
-            case Pfd.HALL_SET_UP_LIGHT -> setUpLight(m.body() != 0);
-            case Pfd.HALL_SET_DOWN_LIGHT -> setDownLight(m.body() != 0);
-            case Pfd.HALL_SET_FIRE_LIGHT -> setFireLight(m.body() != 0);
+            case Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE -> setElevatorOutOfService(m.subtopic(), body != 0);
+            case Pfd.HALL_SET_UP_LIGHT -> setUpLight(body != 0);
+            case Pfd.HALL_SET_DOWN_LIGHT -> setDownLight(body != 0);
+            case Pfd.HALL_SET_FIRE_LIGHT -> setFireLight(body != 0);
             case Pfd.HALL_PLAY_CHIME -> playChime();
             default -> {
             }

@@ -13,7 +13,7 @@ public class HallPanelSelector extends StackPane {
     private final HallPanel[] panels = new HallPanel[Pfd.FLOORS + 1];
     private int shown;
 
-    public HallPanelSelector(SoftwareBus bus, int startFloor) {
+    public HallPanelSelector(SoftwareBusWrapper bus, int startFloor) {
         for (int floor = 1; floor <= Pfd.FLOORS; floor++) {
             panels[floor] = new HallPanel(bus, floor);
             getChildren().add(panels[floor]);

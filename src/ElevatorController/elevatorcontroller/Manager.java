@@ -28,7 +28,7 @@ public class Manager {
         elevatorController.run();
     }
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         new Manager(1, SoftwareBusWrapper.portFromArgs(args));
     }
 }

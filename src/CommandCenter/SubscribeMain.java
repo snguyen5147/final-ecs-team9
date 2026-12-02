@@ -1,8 +1,7 @@
-package CommandCenter.src.HarnessSubscribe;
+package CommandCenter;
 
-import CommandCenter.src.CommandCenter.Message;
-import CommandCenter.src.HarnessPublish.ElevatorMessages;
-import CommandCenter.src.HarnessPublish.SoftwareBus;
+import SoftwareBus.SoftwareBus;
+import SoftwareBus.Message;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
@@ -49,12 +48,12 @@ public class SubscribeMain {
         frame.setVisible(true);
 
         new Thread(()->{
-            CommandCenter.src.HarnessPublish.SoftwareBus bus = new CommandCenter.src.HarnessPublish.SoftwareBus(host,port);
+            SoftwareBus bus = new SoftwareBus(host,port);
             UUID id = bus.register();
             for(int elevator = 1; elevator <= 4; elevator ++){
-                bus.subscribe(id, CommandCenter.src.HarnessPublish.ElevatorMessages.POWER_COMMAND, elevator);
+                bus.subscribe(id, ElevatorMessages.POWER_COMMAND, elevator);
             }
-            bus.subscribe(id, CommandCenter.src.HarnessPublish.ElevatorMessages.FIRE_COMMAND, 0);
+            bus.subscribe(id, ElevatorMessages.FIRE_COMMAND, 0);
             SwingUtilities.invokeLater(()->{
                 textArea.append("Subscriber Ready. \n\n");
                 startChecking(bus, id, textArea);
@@ -62,17 +61,17 @@ public class SubscribeMain {
         }).start();
     }
 
-    private static void startChecking(CommandCenter.src.HarnessPublish.SoftwareBus bus, UUID id, JTextArea textArea){
+    private static void startChecking(SoftwareBus bus, UUID id, JTextArea textArea){
         Timer timer = new Timer(50, event -> {
             for (int elevator = 1; elevator <= 4; elevator++) {
-                checkAndDisplay(bus, id, CommandCenter.src.HarnessPublish.ElevatorMessages.POWER_COMMAND, elevator, textArea);
+                checkAndDisplay(bus, id, ElevatorMessages.POWER_COMMAND, elevator, textArea);
             }
-            checkAndDisplay(bus, id, CommandCenter.src.HarnessPublish.ElevatorMessages.FIRE_COMMAND, 0, textArea);
+            checkAndDisplay(bus, id, ElevatorMessages.FIRE_COMMAND, 0, textArea);
         });
         timer.start();
     }
     private static void checkAndDisplay(SoftwareBus bus, UUID id, int topic, int subtopic, JTextArea textArea){
-        CommandCenter.src.CommandCenter.Message message;
+        Message message;
         while((message = bus.getMsg(id, topic, subtopic)) != null){
             String description = topic == ElevatorMessages.POWER_COMMAND ? describePower(message) : describeFire(message);
             textArea.append(String.format("%s [%s]%n", description, message));
@@ -80,7 +79,7 @@ public class SubscribeMain {
         }
     }
 
-    private static String describePower(CommandCenter.src.CommandCenter.Message message) {
+    private static String describePower(Message message) {
         String action = switch (message.body()) {
             case 0 -> "power off";
             case 1 -> "power on";

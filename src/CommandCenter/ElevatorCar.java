@@ -1,4 +1,4 @@
-package CommandCenter.src.CommandCenter;
+package CommandCenter;
 
 import java.awt.*;
 import javax.swing.*;

@@ -1,6 +1,7 @@
-package CommandCenter.src.CommandCenter;
+package CommandCenter;
 
 import java.util.UUID;
+import SoftwareBus.Message;
 
 public sealed interface RouterMsg {
     record Connected() implements RouterMsg {}

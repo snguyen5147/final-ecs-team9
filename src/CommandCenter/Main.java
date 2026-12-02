@@ -1,6 +1,6 @@
-package CommandCenter.src.CommandCenter;
+package CommandCenter;
 
-import CommandCenter.src.HarnessPublish.SoftwareBus;
+import SoftwareBus.SoftwareBus;
 
 import java.awt.Color;
 import javax.swing.SwingUtilities;
@@ -13,11 +13,11 @@ public class Main {
             throw new IllegalArgumentException("Usage: Main [router-host router-port | --demo]");
         }
         // a host and port connect to the Router, local and demo modes use a standalone bus
-        CommandCenter.src.HarnessPublish.SoftwareBus bus;
+        SoftwareBus bus;
         if (args.length == 2) {
             int port = Integer.parseInt(args[1]);
             if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid router port: " + port);
-            bus = new CommandCenter.src.HarnessPublish.SoftwareBus(args[0], port);
+            bus = new SoftwareBus(args[0], port);
         } else {
             bus = new SoftwareBus();
         }

@@ -1,7 +1,7 @@
-package CommandCenter.src.HarnessSubscribe;
+package CommandCenter;
 
 // topic numbers
-public final class OLDElevatorMessages {
+public final class ElevatorMessages {
     // elevator messages use the elevator number as their subtopic
     public static final int FLOOR = 1;
     public static final int DOORS = 2;
@@ -15,5 +15,5 @@ public final class OLDElevatorMessages {
     public static final int OVERWEIGHT = 8;
     public static final int DOOR_AJAR = 9;
 
-    private OLDElevatorMessages() {}
+    private ElevatorMessages() {}
 }

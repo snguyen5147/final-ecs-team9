@@ -1,6 +1,9 @@
-package CommandCenter.src.CommandCenter;
+package CommandCenter;
 
-import CommandCenter.src.HarnessPublish.SoftwareBus;
+import SoftwareBus.Message;
+import SoftwareBus.SoftwareBus;
+import SoftwareBus.Topics;
+
 
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
@@ -24,7 +27,7 @@ public class Manager implements ElevatorController, AutoCloseable {
         Topics.OVERWEIGHT      // 10: Overweight (On = 1, Off = 0)
     };
 
-    private final CommandCenter.src.HarnessPublish.SoftwareBus bus;
+    private final SoftwareBus bus;
     private final CommandCenter gui;
     private final ScheduledExecutorService busWorker;
     private final boolean[] hasDirectionReport = new boolean[ElevatorGridPanel.NUM_ELEVATORS + 1];
@@ -33,7 +36,7 @@ public class Manager implements ElevatorController, AutoCloseable {
     private Timer demoTimer;
 
     public Manager() {
-        this(new CommandCenter.src.HarnessPublish.SoftwareBus());
+        this(new SoftwareBus());
     }
 
     public Manager(SoftwareBus bus) {

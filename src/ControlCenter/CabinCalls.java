@@ -4,6 +4,8 @@ import SoftwareBus.Message;
 import SoftwareBus.Topics;
 import SoftwareBus.SoftwareBus;
 import java.util.*;
+import ElevatorController.messages.ClearButtonMessage;
+import ElevatorController.messages.FloorButtonMessage;
 
 public class CabinCalls {
     private final Map<Integer, Set<Integer>> pendingRequests;
@@ -32,13 +34,7 @@ public class CabinCalls {
         pendingRequests.get(elevator).add(floor);
 
         //publish cabin call press
-        Message message = new Message(
-                Topics.FLOOR_BUTTON,
-                elevator,
-                new int[]{floor}
-        );
-
-        bus.publish(id, message);
+        bus.publish(id, new FloorButtonMessage(floor).toMsg(elevator));
     }
 
     //removes a pending cabin request
@@ -55,7 +51,7 @@ public class CabinCalls {
             while ((message = bus.getMsg(id, Topics.FLOOR_BUTTON, elevator)) != null) {
                 int[] body = message.body();
                 if (body.length > 0) {
-                    int floor = body[0];
+                    int floor = FloorButtonMessage.from(body[0]).floor();
                     if (floor >= 1 && floor <= Manager.NUM_FLOORS) {
                         pendingRequests.get(elevator).add(floor);
                     }
@@ -81,12 +77,6 @@ public class CabinCalls {
     //clear cabin button
     public void clearButton(int elevator, int button) {
         //publish clear button
-        Message message = new Message(
-                Topics.CLEAR_BUTTON,
-                elevator,
-                new int[]{button}
-        );
-
-        bus.publish(id, message);
+        bus.publish(id, new ClearButtonMessage(button).toMsg(elevator));
     }
 }

@@ -2,6 +2,7 @@ package ControlCenter;
 
 import ElevatorController.messages.CabinArrivalMessage;
 import ElevatorController.messages.GoToMessage;
+import PassengerFacingDevices.Pfd;
 import ElevatorController.messages.ServiceMessage;
 import SoftwareBus.Topics;
 import SoftwareBus.Message;
@@ -235,6 +236,24 @@ public class Elevators {
 
                 if (body.length > 0) {
                     CabinArrivalMessage arrival = CabinArrivalMessage.from(body[0]);
+
+                    currentFloor[elevator] = arrival.floor();
+
+
+                    //update the displays inside the elevators
+                    bus.publish(id, new Message(
+                            Pfd.CABIN_SET_FLOOR,
+                            elevator,
+                            new int[]{arrival.floor()}
+                    ));
+
+                    //update the displays outside the elevators
+                    bus.publish(id, new Message(
+                            Pfd.HALL_SET_ELEVATOR_FLOOR,
+                            elevator,
+                            new int[]{arrival.floor()}
+                    ));
+
 
                     //only update floor when stopped
                     if (arrival.stopped()) {

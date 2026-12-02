@@ -25,6 +25,7 @@ public final class Pfd {
     public static final int CABIN_SET_DIRECTION = 101;        // body: Direction
     public static final int CABIN_SET_MESSAGE = 102;          // body: Message
     public static final int CABIN_SET_BUTTON_LIGHT = 103;     // body: floor to turn on, or -floor to turn off
+    public static final int CABIN_TURN_OFF_BUTTON_LIGHT = 106;
     public static final int CABIN_CLEAR_BUTTON_LIGHTS = 104;  // body: unused
     public static final int CABIN_SET_BUZZER = 105;           // body: 1 on, 0 off
 

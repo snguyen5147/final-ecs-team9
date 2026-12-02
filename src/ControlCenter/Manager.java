@@ -178,7 +178,7 @@ public class Manager {
         // remember which elevator is responsible for this request
         assignedFloorCalls.put(request, elevator);
         // send elevator to requested floor
-        sendTo(elevator, floor);
+        elevators.addStop(elevator, floor);
     }
 
     // move an elevator to a floor.

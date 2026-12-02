@@ -1,6 +1,7 @@
 package PassengerFacingDevices;
 
 import SoftwareBus.Message;
+import SoftwareBus.Topics;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -94,7 +95,7 @@ public class HallPanel extends VBox {
         chimeLight.setOnFinished(e -> speaker.setSounding(fireOn ? PanelParts.RED : null));
 
         PanelParts.listen(bus, busId, floor, this::handle,
-                Pfd.HALL_SET_UP_LIGHT, Pfd.HALL_SET_DOWN_LIGHT, Pfd.HALL_SET_FIRE_LIGHT, Pfd.HALL_PLAY_CHIME);
+                Pfd.HALL_SET_UP_LIGHT, Pfd.HALL_SET_DOWN_LIGHT, Pfd.HALL_SET_FIRE_LIGHT, Pfd.HALL_PLAY_CHIME, Topics.CLEAR_BUTTON);
         PanelParts.listenForSubtopics(bus, busId, new int[]{1, 2, 3, 4}, this::handle,
                 Pfd.HALL_SET_ELEVATOR_FLOOR, Pfd.HALL_SET_ELEVATOR_DIRECTION, Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE);
     }
@@ -181,6 +182,14 @@ public class HallPanel extends VBox {
                     setElevatorDirection(m.subtopic(), dir);
                 }
             }
+            case Topics.CLEAR_BUTTON -> {
+                if (body == 1) {
+                    setUpLight(false);
+                } else if (body == 2) {
+                    setDownLight(false);
+                }
+            }
+
             case Pfd.HALL_SET_ELEVATOR_OUT_OF_SERVICE -> setElevatorOutOfService(m.subtopic(), body != 0);
             case Pfd.HALL_SET_UP_LIGHT -> setUpLight(body != 0);
             case Pfd.HALL_SET_DOWN_LIGHT -> setDownLight(body != 0);

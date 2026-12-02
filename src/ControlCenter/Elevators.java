@@ -91,20 +91,22 @@ public class Elevators {
             dispatchNextStop(elevator);
             return;
         }
+
+        //THESE IF STATEMENTS WERE CAUSING BUGS WITH PENDING ELEVATOR SYSTEM
         // if moving UP, check if new stop is between current floor and destination
-        if (direction[elevator] == Direction.UP
-                && floor > currentFloor[elevator]
-                && floor < serviceFloor[elevator]) {
-            serviceFloor[elevator] = floor;
-            publishGoTo(elevator, floor);
-        }
-        // if moving DOWN, check if new stop is between current floor and destination
-        else if (direction[elevator] == Direction.DOWN
-                && floor < currentFloor[elevator]
-                && floor > serviceFloor[elevator]) {
-            serviceFloor[elevator] = floor;
-            publishGoTo(elevator, floor);
-        }
+//        if (direction[elevator] == Direction.UP
+//                && floor > currentFloor[elevator]
+//                && floor < serviceFloor[elevator]) {
+//            serviceFloor[elevator] = floor;
+//            publishGoTo(elevator, floor);
+//        }
+//        // if moving DOWN, check if new stop is between current floor and destination
+//        else if (direction[elevator] == Direction.DOWN
+//                && floor < currentFloor[elevator]
+//                && floor > serviceFloor[elevator]) {
+//            serviceFloor[elevator] = floor;
+//            publishGoTo(elevator, floor);
+//        }
     }
 
     private void publishGoTo(int elevator, int floor) {
@@ -237,7 +239,7 @@ public class Elevators {
                 if (body.length > 0) {
                     CabinArrivalMessage arrival = CabinArrivalMessage.from(body[0]);
 
-                    currentFloor[elevator] = arrival.floor();
+                    //currentFloor[elevator] = arrival.floor();
 
 
                     //update the displays inside the elevators

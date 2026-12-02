@@ -27,37 +27,37 @@ public class ECSMain {
 
         try {
             //1. start software bus router
-            startComponent("Software Bus Router", "SoftwareBus.RouterLauncher");
+            startComponent("Software Bus Router", "SoftwareBus.RouterLauncher", false);
 
             Thread.sleep(1500);
 
             //2. start control center
-            startComponent("Control Center", "ControlCenter.Main");
+            startComponent("Control Center", "ControlCenter.Main", false);
 
             Thread.sleep(500);
 
             //3. start elevator controller
-            startComponent("Elevator Controller", "ElevatorController.elevatorcontroller.Manager");
+            startComponent("Elevator Controller", "ElevatorController.elevatorcontroller.Manager", false);
 
             Thread.sleep(500);
 
             //4. start motion simulation
-            startComponent("Motion Simulation", "MotionSimulation.gui.GuiMain");
+            startComponent("Motion Simulation", "MotionSimulation.gui.GuiMain", false);
 
             Thread.sleep(500);
 
             //5. start door assembly
-            startComponent("Door Assembly", "Door.Harness.Main");
+            startComponent("Door Assembly", "Door.Harness.Main", false);
 
             Thread.sleep(500);
 
             //6. start command center
-            startComponent("Command Center", "CommandCenter.Main");
+            startComponent("Command Center", "CommandCenter.Main", false);
 
             Thread.sleep(500);
 
             //7. start PFD
-            startComponent("Passenger Facing Devices", "PassengerFacingDevices.Main");
+            startComponent("Passenger Facing Devices", "PassengerFacingDevices.Main", true);
 
             System.out.println("\n==================================");
             System.out.println(" All ECS components launched!");
@@ -77,7 +77,7 @@ public class ECSMain {
 
 
     //start components
-    private static void startComponent(String name, String className, String... args) throws Exception {
+    private static void startComponent(String name, String className, Boolean interactive, String... args) throws Exception {
         System.out.println("[SystemMain] Starting " + name + "...");
 
         String java = System.getProperty("java.home") + File.separator + "bin" + File.separator + "java";

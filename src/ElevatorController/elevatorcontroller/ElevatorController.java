@@ -20,12 +20,13 @@ public class ElevatorController {
     public void run() {
         while (true) {
             switch (controlCenter.receiveCommand().orElse(null)) {
-                case null -> {}
+                case null -> handleIdleSafety();
                 case ElevatorCommand.Service cmd -> handleService(cmd);
                 case ElevatorCommand.GoTo cmd -> handleGoTo(cmd);
             }
         }
     }
+
 
     private void handleGoTo(ElevatorCommand.GoTo cmd) {
         // Close the door, even if we think it should already be closed.
@@ -56,13 +57,84 @@ public class ElevatorController {
         closeDoor();
     }
 
-    private void closeDoor() {
-        if (!door.isDoorOpen()) {
+    /**
+     * Monitors safety sensors while elevator is idle
+     * If either sensor activates, doors open and remain open
+     * until both sensors are clear
+     */
+    private void handleIdleSafety() {
+        if (!door.isObstructed() && !door.isOverloaded()) {
             return;
         }
-        while (door.isObstructed() || door.isOverloaded()) {}
-        door.closeDoor();
-        while (door.isDoorOpen()) {}
+        // open doors if safety sensor activates
+        if (!door.isDoorFullyOpen()) {
+            door.openDoor();
+            while (!door.isDoorFullyOpen()) {
+                if (!waitBriefly()) return;
+            }
+        }
+        // keep doors open until both sensors are clear
+        while (door.isObstructed() || door.isOverloaded()) {
+            if (!waitBriefly()) return;
+        }
+        // close doors once sensors are clear
+        closeDoor();
+    }
+
+    private void closeDoor() {
+        while (true) {
+            // if either sensor is active, open the doors first
+            if (door.isObstructed() || door.isOverloaded()) {
+
+                if (!door.isDoorFullyOpen()) {
+                    door.openDoor();
+
+                    while (!door.isDoorFullyOpen()) {
+                        if (!waitBriefly()) return;
+                    }
+                }
+                // wait until both safety sensors are clear
+                while (door.isObstructed() || door.isOverloaded()) {
+                    if (!waitBriefly()) return;
+                }
+            }
+            // nothing to do if the doors are already fully close
+            if (!door.isDoorOpen()) {
+                return;
+            }
+            // begin closing doors
+            door.closeDoor();
+            // monitor sensors throughout closing process
+            while (door.isDoorOpen()) {
+                if (door.isObstructed() || door.isOverloaded()) {
+                    // reopen if either sensor activates
+                    door.openDoor();
+                    while (!door.isDoorFullyOpen()) {
+                        if (!waitBriefly()) return;
+                    }
+                    break;
+                }
+                if (!waitBriefly()) return;
+            }
+            // closing completed successfully
+            if (!door.isDoorOpen()) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * pause between door and sensor checks.
+     * @return false if controller thread was interrupted
+     */
+    private boolean waitBriefly() {
+        try {
+            Thread.sleep(10);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private void waitForArrival() {

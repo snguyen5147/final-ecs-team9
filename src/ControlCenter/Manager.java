@@ -47,6 +47,7 @@ public class Manager {
     private void cycle() {
         // 1. receive incoming messages
         fireAlarm.pollFireStatus();
+        elevators.pollPower();
         elevators.pollArrivals();
         cabinCalls.pollRequests();
         floorPanels.pollRequests();

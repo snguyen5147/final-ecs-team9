@@ -36,10 +36,13 @@ public class Elevators {
 
         for (int i = 1; i <= numberOfElevators; i++) {
             bus.subscribe(id, Topics.ARRIVED, i);
+            // elevators declare themselves (and get turned on/off) with ELEVATOR_START
+            bus.subscribe(id, Topics.ELEVATOR_START, i);
             currentFloor[i] = 1;
             serviceFloor[i] = 1;
             direction[i] = Direction.STOPPED;
-            powered[i] = true;
+            // off until the elevator declares itself on the bus
+            powered[i] = false;
             pendingStops[i] = new TreeSet<>();
         }
     }
@@ -191,6 +194,36 @@ public class Elevators {
                 + ": Completed stop at floor " + arrivedFloor);
         // publish next destination
         dispatchNextStop(elevator);
+    }
+
+    // ELEVATOR_START body values (same as the Command Center): 0 = on, 1 = off
+    private static final int POWER_ON = 0;
+
+    // receive ELEVATOR_START messages: an elevator declaring itself (on),
+    // or the Command Center turning an elevator on or off
+    public void pollPower() {
+        for (int elevator = 1; elevator <= Manager.NUM_ELEVATORS; elevator++) {
+            Message message;
+            while ((message = bus.getMsg(id, Topics.ELEVATOR_START, elevator)) != null) {
+                int[] body = message.body();
+                if (body.length == 0) {
+                    continue;
+                }
+                boolean on = body[0] == POWER_ON;
+                if (on == powered[elevator]) {
+                    continue;   // no change (e.g. a repeated announcement)
+                }
+                powered[elevator] = on;
+                if (!on) {
+                    // drop the route of an elevator that was turned off
+                    pendingStops[elevator].clear();
+                    direction[elevator] = Direction.STOPPED;
+                    serviceFloor[elevator] = currentFloor[elevator];
+                }
+                // DEBUG PRINT
+                System.out.println("Elevator " + elevator + ": " + (on ? "ON (available)" : "OFF"));
+            }
+        }
     }
 
     // receive arrival messages from the Elevator Control Board

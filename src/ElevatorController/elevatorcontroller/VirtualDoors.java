@@ -1,13 +1,14 @@
 package ElevatorController.elevatorcontroller;
 
 import SoftwareBus.Message;
+import SoftwareBus.Topics;
 import ElevatorController.common.SoftwareBusApi;
 import ElevatorController.messages.*;
 
 import java.util.UUID;
 
 public class VirtualDoors implements DoorApi{
-    private boolean isOpen = false;
+    private int doorState = DoorStateMessage.Body.FULLY_CLOSED;
     private boolean obstructed = false;
     private boolean overloaded = false;
     private SoftwareBusApi bus;
@@ -29,15 +30,22 @@ public class VirtualDoors implements DoorApi{
      */
     @Override
     public boolean isDoorOpen() {
-        updateIsOpen();
-        return isOpen;
+        updateDoorState();
+        return doorState != DoorStateMessage.Body.FULLY_CLOSED;
     }
-    private void updateIsOpen(){
-        DoorStateMessage doorStateMessage = new DoorStateMessage(isOpen);
-        Message msg = bus.getMsg(id, doorStateMessage.topic(), elevatorNum);
-        while(msg != null){
-            isOpen = ( doorStateMessage.fromBody(msg.body()[0])).isOpen();
-            msg = bus.getMsg(id, doorStateMessage.topic(), elevatorNum);
+
+    @Override
+    public boolean isDoorFullyOpen() {
+        updateDoorState();
+        return doorState == DoorStateMessage.Body.FULLY_OPEN;
+    }
+
+    private void updateDoorState() {
+        Message msg = bus.getMsg(id, Topics.DOOR_STATE, elevatorNum);
+
+        while (msg != null) {
+            doorState = msg.body()[0];
+            msg = bus.getMsg(id, Topics.DOOR_STATE, elevatorNum);
         }
     }
 

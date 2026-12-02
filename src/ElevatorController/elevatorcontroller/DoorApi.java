@@ -10,6 +10,8 @@ public interface DoorApi {
      */
     boolean isDoorOpen();
 
+    boolean isDoorFullyOpen();
+
     /**
      * @return True if the door's obstruction sensor is currently triggered, false otherwise.
      */

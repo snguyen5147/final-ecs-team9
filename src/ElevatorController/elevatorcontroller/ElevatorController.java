@@ -37,6 +37,16 @@ public class ElevatorController {
     private void handleService(ElevatorCommand.Service cmd) {
         handleGoTo(new ElevatorCommand.GoTo(cmd.floor()));
         door.openDoor();
+        // wait until Door subsystem reports doors are fully open.
+        while (!door.isDoorFullyOpen()) {
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        // start servicing timer only after doors are fully open
         try {
             Thread.sleep(DOOR_WAIT_MS);
         } catch (InterruptedException e) {

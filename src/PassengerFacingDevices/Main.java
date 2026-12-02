@@ -34,6 +34,8 @@ public class Main extends Application implements TestHarness.Windows {
         // Windows are opened from the console, so keep running while none are open
         Platform.setImplicitExit(false);
         new TestHarness(bus, this).start();
+
+        openAll();
     }
 
     @Override
@@ -55,9 +57,7 @@ public class Main extends Application implements TestHarness.Windows {
     @Override
     public void openAll() {
         openHall();
-        for (int elevator = 1; elevator <= Pfd.ELEVATORS; elevator++) {
-            openCabin(elevator);
-        }
+        openCabins();
     }
 
     @Override

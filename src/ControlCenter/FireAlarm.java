@@ -4,6 +4,8 @@ import SoftwareBus.Topics;
 import SoftwareBus.Message;
 import SoftwareBus.SoftwareBus;
 import java.util.UUID;
+import ElevatorController.messages.FireMessage;
+
 
 public class FireAlarm {
     private boolean active;
@@ -34,7 +36,7 @@ public class FireAlarm {
         while ((message = bus.getMsg(id, Topics.FIRE, 0)) != null) {
             int[] body = message.body();
             if (body.length > 0) {
-                active = body[0] != 0;
+                active = FireMessage.from(body[0]).isActive();
             }
         }
     }
@@ -44,12 +46,6 @@ public class FireAlarm {
     }
 
     private void publishFireStatus() {
-        Message message = new Message(
-                Topics.FIRE,
-                0,
-                new int[]{active ? 1 : 0}
-        );
-
-        bus.publish(id, message);
+        bus.publish(id, new FireMessage(active).toMsg(0));
     }
 }

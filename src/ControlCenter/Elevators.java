@@ -1,5 +1,8 @@
 package ControlCenter;
 
+import ElevatorController.messages.CabinArrivalMessage;
+import ElevatorController.messages.GoToMessage;
+import ElevatorController.messages.ServiceMessage;
 import SoftwareBus.Topics;
 import SoftwareBus.Message;
 import SoftwareBus.SoftwareBus;
@@ -63,13 +66,7 @@ public class Elevators {
             direction[elevator] = Direction.STOPPED;
         }
 
-        Message message = new Message(
-                Topics.GO_TO,
-                elevator,
-                new int[]{floor}
-        );
-
-        bus.publish(id, message);
+        bus.publish(id, new GoToMessage(floor).toMsg(elevator));
     }
 
     public void addStop(int elevator, int floor) {
@@ -107,12 +104,7 @@ public class Elevators {
     }
 
     private void publishGoTo(int elevator, int floor) {
-        Message message = new Message(
-                Topics.GO_TO,
-                elevator,
-                new int[]{floor}
-        );
-        bus.publish(id, message);
+        bus.publish(id, new GoToMessage(floor).toMsg(elevator));
     }
 
     private void dispatchNextStop(int elevator) {
@@ -184,12 +176,7 @@ public class Elevators {
         if (currentFloor[elevator] != floor) {
             return;
         }
-        Message message = new Message (
-                Topics.SERVICE,
-                elevator,
-                new int[]{floor}
-        );
-        bus.publish(id, message);
+        bus.publish(id, new ServiceMessage(floor).toMsg(elevator));
     }
 
     public void completeStop(int elevator) {
@@ -214,15 +201,13 @@ public class Elevators {
                 int[] body = message.body();
 
                 if (body.length > 0) {
-                    int floor = body[0] >> 2;
-
-                    boolean stopped = (body[0] & 2) != 0;
+                    CabinArrivalMessage arrival = CabinArrivalMessage.from(body[0]);
 
                     //only update floor when stopped
-                    if(stopped) {
-                        updateCurrentFloor(elevator, floor);
+                    if (arrival.stopped()) {
+                        updateCurrentFloor(elevator, arrival.floor());
 
-                        System.out.println("Elevator " + elevator + ": Confirmed arrival at floor " + floor);
+                        System.out.println("Elevator " + elevator + ": Confirmed arrival at floor " + arrival.floor());
                     }
 
                 }

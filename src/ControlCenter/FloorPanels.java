@@ -4,6 +4,8 @@ import SoftwareBus.Topics;
 import SoftwareBus.Message;
 import SoftwareBus.SoftwareBus;
 import java.util.*;
+import ElevatorController.messages.ClearButtonMessage;
+import ElevatorController.messages.RequestMessage;
 
 public class FloorPanels {
     private final SoftwareBus bus;
@@ -30,15 +32,11 @@ public class FloorPanels {
         String request = floor + " " + direction;
 
         if (pendingRequests.add(request)) {
-            int directionValue = direction == Direction.UP ? 1 : 2;
+            RequestMessage.RequestDirection dir = direction == Direction.UP
+                    ? RequestMessage.RequestDirection.UP
+                    : RequestMessage.RequestDirection.DOWN;
 
-            Message message = new Message(
-                    Topics.REQUEST,
-                    floor,
-                    new int[]{directionValue}
-            );
-
-            bus.publish(id, message);
+            bus.publish(id, new RequestMessage(dir).toMsg(floor));
         }
     }
 
@@ -54,11 +52,11 @@ public class FloorPanels {
             while ((message = bus.getMsg(id, Topics.REQUEST, floor)) != null) {
                 int[] body = message.body();
                 if (body.length >0) {
+                    RequestMessage request = RequestMessage.from(body[0]);
                     Direction direction = null;
-                    if (body[0] == 1) {
-                        direction = Direction.UP;
-                    } else if (body[0] == 2) {
-                        direction = Direction.DOWN;
+                    if (request != null) {
+                        direction = request.direction() == RequestMessage.RequestDirection.UP
+                                ? Direction.UP : Direction.DOWN;
                     }
                     if (direction != null) {
                         pendingRequests.add(floor + " " + direction);
@@ -93,11 +91,7 @@ public class FloorPanels {
         } else {
             pendingRequests.remove(request);
             int directionValue = direction == Direction.UP ? 1 : 2;
-            Message message = new Message (
-                    Topics.CLEAR_BUTTON,
-                    floor, new int[]{directionValue}
-            );
-            bus.publish(id, message);
+            bus.publish(id, new ClearButtonMessage(directionValue).toMsg(floor));
         }
     }
 }

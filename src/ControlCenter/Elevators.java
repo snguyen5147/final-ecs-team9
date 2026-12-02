@@ -239,7 +239,6 @@ public class Elevators {
                 if (body.length > 0) {
                     CabinArrivalMessage arrival = CabinArrivalMessage.from(body[0]);
 
-                    //currentFloor[elevator] = arrival.floor();
 
 
                     //update the displays inside the elevators
@@ -260,6 +259,13 @@ public class Elevators {
                     //only update floor when stopped
                     if (arrival.stopped()) {
                         updateCurrentFloor(elevator, arrival.floor());
+
+                        //play arrival chime on the hall panel at this floor
+                        bus.publish(id, new Message(
+                                Pfd.HALL_PLAY_CHIME,
+                                arrival.floor(),
+                                new int[]{1}
+                        ));
 
                         System.out.println("Elevator " + elevator + ": Confirmed arrival at floor " + arrival.floor());
                     }

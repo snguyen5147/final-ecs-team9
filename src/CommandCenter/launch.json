@@ -1,0 +1,44 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "PublishMain",
+            "request": "launch",
+            "mainClass": "PublishMain",
+        },
+        {
+            "type": "java",
+            "name": "SubscribeMain",
+            "request": "launch",
+            "mainClass": "SubscribeMain",
+        },
+        {
+            "type": "java",
+            "name": "Run CommandCneter(Network)",
+            "request": "launch",
+            "mainClass": "Main",
+            "args": "localhost 8080",
+            "vmArgs": "--enable-preview"
+        },
+        {
+            "type": "java",
+            "name": "Run CommandCenter (Demo Mode)",
+            "request": "launch",
+            "mainClass": "Main",
+            "args": "--demo",
+            "vmArgs": "--enable-preview"
+        },
+        {
+            "type": "java",
+            "name": "Run SoftwareBus Router",
+            "request": "launch",
+            "mainClass": "BusCommands",
+            "vmArgs": "--enable-preview",
+            "console": "integratedTerminal"
+        }
+    ]
+}

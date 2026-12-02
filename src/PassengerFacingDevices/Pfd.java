@@ -27,6 +27,7 @@ public final class Pfd {
     public static final int CABIN_SET_BUTTON_LIGHT = 103;     // body: floor to turn on, or -floor to turn off
     public static final int CABIN_CLEAR_BUTTON_LIGHTS = 104;  // body: unused
     public static final int CABIN_SET_BUZZER = 105;           // body: 1 on, 0 off
+    public static final int CABIN_CLEAR_BUTTON = Topics.CLEAR_BUTTON;
 
     // Cabin panel events (panel to controller). Subtopic: elevator 1 to 4.
     public static final int CABIN_FLOOR_BUTTON_PRESSED = Topics.FLOOR_BUTTON;; // body: floor

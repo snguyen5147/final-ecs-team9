@@ -160,6 +160,13 @@ public class VirtualCabin2 implements CabinApi {
 
     private void notifyArrival(int floor, boolean stopped, Direction dir) {
         if (stopped) {
+
+            bus.publish(id, new Message(
+                    106,
+                    elevatorNumber,
+                    new int[]{floor}
+            ));
+
             bus.publish(id, new ArrivalBeepMessage(floor).toMsg(elevatorNumber));
         }
         bus.publish(id, new CabinArrivalMessage(floor, stopped, dir).toMsg(elevatorNumber));

@@ -3,7 +3,8 @@ package PassengerFacingDevices;
 import java.io.File;
 import java.util.HashSet;
 import java.util.Set;
-import javafx.scene.media.AudioClip;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 
 /**
  * Sounds for the panel speakers, played from .mp3 files.
@@ -19,7 +20,7 @@ final class Sound {
     static final String FIRE_ALARM_FILE = "sounds/firealarm.mp3";
 
     private static final Set<String> warned = new HashSet<>();
-    private static AudioClip chime;
+    private static MediaPlayer chime;
 
     /** One fire alarm for the whole building, so ten hall panels turning on play it only once. */
     static final Loop FIRE_ALARM = new Loop(FIRE_ALARM_FILE);
@@ -32,7 +33,10 @@ final class Sound {
         if (chime == null) {
             chime = load(CHIME_FILE);
         }
-        play(chime);
+        if(chime != null) {
+            chime.stop();
+            play(chime);
+        }
     }
 
     /**
@@ -43,7 +47,7 @@ final class Sound {
 
         private final String path;
         private final Set<Object> sources = new HashSet<>();
-        private AudioClip clip;
+        private MediaPlayer player;
 
         Loop(String path) {
             this.path = path;
@@ -55,45 +59,49 @@ final class Sound {
             } else {
                 sources.remove(source);
             }
-            if (clip == null) {
-                clip = load(path);
-                if (clip == null) {
+            if (player == null) {
+                player = load(path);
+                if (player == null) {
                     return;
                 }
-                clip.setCycleCount(AudioClip.INDEFINITE);
+                player.setCycleCount(MediaPlayer.INDEFINITE);
             }
             if (sources.isEmpty()) {
-                clip.stop();
-            } else if (!clip.isPlaying()) {
-                play(clip);
+                player.stop();
+            } else if (player.getStatus() != MediaPlayer.Status.PLAYING) {
+                play(player);
             }
         }
     }
 
     /** Returns the clip for the file, or null if it is missing or cannot be loaded. */
-    private static synchronized AudioClip load(String path) {
+    private static synchronized MediaPlayer load(String path) {
         File file = new File(path);
         if (!file.isFile()) {
             warnOnce(path, "Sound file " + path + " not found, playing nothing.");
             return null;
         }
         try {
-            return new AudioClip(file.toURI().toString());
+            Media media = new Media(file.toURI().toString());
+            MediaPlayer player = new MediaPlayer(media);
+
+            player.setOnError(() ->
+                    warnOnce(path, "Could not play " + path + ": " + player.getError())
+            );
+
+            return player;
         } catch (RuntimeException e) {
             warnOnce(path, "Could not load " + path + ", playing nothing: " + e.getMessage());
             return null;
         }
     }
 
-    private static void play(AudioClip clip) {
-        if (clip == null) {
+    private static void play(MediaPlayer player) {
+        if (player == null) {
             return;
         }
-        try {
-            clip.play();
-        } catch (RuntimeException e) {
-            warnOnce(clip.getSource(), "Could not play " + clip.getSource() + ": " + e.getMessage());
-        }
+
+        player.play();
     }
 
     private static synchronized void warnOnce(String key, String message) {

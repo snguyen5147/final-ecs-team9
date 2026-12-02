@@ -4,6 +4,8 @@ import SoftwareBus.Message;
 import ElevatorController.common.SoftwareBusApi;
 import ElevatorController.messages.GoToMessage;
 import ElevatorController.messages.ServiceMessage;
+import SoftwareBus.Topics;
+import ElevatorController.messages.FireMessage;
 
 import java.util.Optional;
 import java.util.Queue;
@@ -13,6 +15,7 @@ public class VirtualControlCenter implements ControlCenterApi {
     private final UUID id;
     private final int elevatorNum;
     private SoftwareBusApi bus;
+    private boolean fireActive = false;
 
     Queue<ElevatorCommand> commandQueue;
     public VirtualControlCenter(SoftwareBusApi bus, int elevatorNum){
@@ -23,10 +26,15 @@ public class VirtualControlCenter implements ControlCenterApi {
         bus.subscribe(id, goToMsg.topic(), elevatorNum);
         var serviceMsg = new ServiceMessage(1);
         bus.subscribe(id,serviceMsg.topic(),elevatorNum);
+        bus.subscribe(id, Topics.FIRE, 0);
 
     }
     @Override
     public Optional<ElevatorCommand> receiveCommand() {
+        pollFireStatus();
+        if (fireActive) {
+            return Optional.of(new ElevatorCommand.FireResponse());
+        }
         ElevatorCommand elevatorCommand;
         var goToMsg = new GoToMessage(1);
         Message cmd = bus.getMsg(id,goToMsg.topic(),elevatorNum);
@@ -43,5 +51,21 @@ public class VirtualControlCenter implements ControlCenterApi {
 
         }
         return Optional.empty();
+    }
+
+    private void pollFireStatus() {
+        Message message;
+        while ((message = bus.getMsg(id, Topics.FIRE, 0)) != null) {
+            int[] body = message.body();
+            if (body.length > 0) {
+                fireActive = FireMessage.from(body[0]).isActive();
+            }
+        }
+    }
+
+    @Override
+    public boolean isFireActive() {
+        pollFireStatus();
+        return fireActive;
     }
 }

@@ -23,6 +23,7 @@ public class ElevatorController {
                 case null -> handleIdleSafety();
                 case ElevatorCommand.Service cmd -> handleService(cmd);
                 case ElevatorCommand.GoTo cmd -> handleGoTo(cmd);
+                case ElevatorCommand.FireResponse cmd -> handleFireResponse();
             }
         }
     }
@@ -78,6 +79,38 @@ public class ElevatorController {
             if (!waitBriefly()) return;
         }
         // close doors once sensors are clear
+        closeDoor();
+    }
+
+    // fire response behavior
+    private void handleFireResponse() {
+        System.out.println("Fire response: Elevator traveling to floor 1.");
+        // make sure doors are closed before traveling
+        closeDoor();
+        // travel to floor 1 if not already there
+        if (cabin.currentLocation() != 1) {
+            cabin.goToFloor(1);
+            waitForArrival();
+        }
+        System.out.println("Fire response: Elevator reached floor 1.");
+        // open doors and wait until fully open
+        if (!door.isDoorFullyOpen()) {
+            door.openDoor();
+        }
+        while (!door.isDoorFullyOpen()) {
+            if (!waitBriefly()) {
+                return;
+            }
+        }
+        System.out.println("Fire response: Doors open at floor 1.");
+        // deep doors open until fire alarm is reset
+        while (controlCenter.isFireActive()) {
+            if (!waitBriefly()) {
+                return;
+            }
+        }
+        System.out.println("Fire response: Fire alarm reset.");
+        // resume normal operation after safely closing doors
         closeDoor();
     }
 

@@ -14,5 +14,6 @@ public sealed interface ElevatorCommand {
      */
     record Service(int floor) implements ElevatorCommand {}
 
+    record FireResponse() implements ElevatorCommand {}
 
 }

@@ -14,4 +14,6 @@ public interface ControlCenterApi {
      * Returns an empty optional if no commands are enqueued.
      */
     Optional<ElevatorCommand> receiveCommand();
+
+    boolean isFireActive();
 }

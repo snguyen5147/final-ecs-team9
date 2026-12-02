@@ -79,13 +79,13 @@ public class Manager {
                 Topics.MOVE_DOOR,
                 elevator
         );
-        // configure and launch Door GUI
-        DoorSimulatorMain.configure(elevator, this::initializeDoor);
-        Application.launch(DoorSimulatorMain.class);
+//        // configure and launch Door GUI
+//        DoorSimulatorMain.configure(elevator, this::initializeDoor);
+//        Application.launch(DoorSimulatorMain.class);
     }
 
     // connect GUI and DoorController
-    private void initializeDoor(DoorGUIMain doorGui) {
+    public void initializeDoor(DoorGUIMain doorGui) {
         gui = doorGui;
         // listen for sensor interactions from GUI
         gui.addListener(this::handleSensorChanged);

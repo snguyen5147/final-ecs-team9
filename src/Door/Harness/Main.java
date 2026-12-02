@@ -1,6 +1,11 @@
 package Door.Harness;
 
+import Door.Simulator.DoorSimulatorMain;
 import SoftwareBus.SoftwareBus;
+import javafx.application.Application;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The entry point for Door subsystem:
@@ -18,7 +23,7 @@ public final class Main {
         // Door subsystem configuration
         String routerIp = "127.0.0.1";
         int routerPort = 5001;
-        int elevator = 1;
+        int numElevators = 4;
         double doorSpeed = 3000.0;
 
         // connection and testing options
@@ -39,16 +44,37 @@ public final class Main {
         }
 
         // create Door Manager
-        Manager manager = new Manager(bus, elevator, doorSpeed);
+        List<Manager> managers = new ArrayList<>();
 
-        // run simulated commands when testing
-        if (runTest) {
-            DoorCommandTest test = new DoorCommandTest(bus, elevator);
-            test.start();
+        for(int elevator = 1; elevator <= numElevators; elevator++) {
+            Manager manager = new Manager(bus, elevator, doorSpeed);
+            managers.add(manager);
+
+            // run simulated commands when testing
+            if (runTest) {
+                DoorCommandTest test = new DoorCommandTest(bus, elevator);
+                test.start();
+            }
         }
 
-        // start Door subsystem and GUI
-        manager.start();
+
+        //configure and start all Door Managers
+        for (int i = 0; i < managers.size(); i++) {
+            Manager manager = managers.get(i);
+
+            int elevator = i + 1;
+
+            DoorSimulatorMain.configure(
+                    elevator,
+                    manager::initializeDoor
+            );
+
+            manager.start();
+        }
+
+        // Launch one JavaFX window for all four elevators
+        Application.launch(DoorSimulatorMain.class, args);
+
     }
 }
 

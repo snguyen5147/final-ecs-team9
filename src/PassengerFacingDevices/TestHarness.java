@@ -19,7 +19,7 @@ public class TestHarness {
 
     private static final int[] EVENTS = {
             Pfd.CABIN_FLOOR_BUTTON_PRESSED, Pfd.CABIN_KEY_SWITCH,
-            Pfd.HALL_UP_BUTTON_PRESSED, Pfd.HALL_DOWN_BUTTON_PRESSED, Pfd.HALL_FIRE_ALARM_PRESSED };
+            Pfd.HALL_UP_BUTTON_PRESSED, Pfd.HALL_FIRE_ALARM_PRESSED };
 
     /** Opens the panel windows. */
     public interface Windows {
@@ -122,8 +122,9 @@ public class TestHarness {
             case Pfd.CABIN_KEY_SWITCH ->
                     "from elevator " + m.subtopic() + " cabin panel: keySwitchMode("
                             + Pfd.decode(Pfd.KeyPosition.class, body) + ")";
-            case Pfd.HALL_UP_BUTTON_PRESSED -> "from floor " + m.subtopic() + " hall panel: upButtonPressed()";
-            case Pfd.HALL_DOWN_BUTTON_PRESSED -> "from floor " + m.subtopic() + " hall panel: downButtonPressed()";
+            case Pfd.HALL_UP_BUTTON_PRESSED ->
+                    "from floor " + m.subtopic() + " hall panel: "
+                            + (body == 1 ? "upButtonPressed()" : "downButtonPressed()");
             case Pfd.HALL_FIRE_ALARM_PRESSED -> "from floor " + m.subtopic() + " hall panel: fireAlarmPressed()";
             default -> "a message";
         };

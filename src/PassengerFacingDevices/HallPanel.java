@@ -158,12 +158,12 @@ public class HallPanel extends VBox {
 
     private void upButtonPressed() {
         upButton.setLit(true);
-        bus.publish(busId, new Message(Pfd.HALL_UP_BUTTON_PRESSED, floor, new int[]{0}));
+        bus.publish(busId, new Message(Pfd.HALL_UP_BUTTON_PRESSED, floor, new int[]{1}));
     }
 
     private void downButtonPressed() {
         downButton.setLit(true);
-        bus.publish(busId, new Message(Pfd.HALL_DOWN_BUTTON_PRESSED, floor, new int[]{0}));
+        bus.publish(busId, new Message(Pfd.HALL_DOWN_BUTTON_PRESSED, floor, new int[]{2}));
     }
 
     private void fireAlarmPressed() {

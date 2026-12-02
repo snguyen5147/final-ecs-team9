@@ -1,5 +1,7 @@
 package PassengerFacingDevices;
 
+import SoftwareBus.Topics;
+
 /**
  * Values and bus topics used by the passenger facing devices.
  *
@@ -27,8 +29,8 @@ public final class Pfd {
     public static final int CABIN_SET_BUZZER = 105;           // body: 1 on, 0 off
 
     // Cabin panel events (panel to controller). Subtopic: elevator 1 to 4.
-    public static final int CABIN_FLOOR_BUTTON_PRESSED = 110; // body: floor
-    public static final int CABIN_KEY_SWITCH = 111;           // body: KeyPosition
+    public static final int CABIN_FLOOR_BUTTON_PRESSED = Topics.FLOOR_BUTTON;; // body: floor
+    public static final int CABIN_KEY_SWITCH = Topics.KEY_STATUS;           // body: KeyPosition
 
     // Hall panel elevator rows (controller to panel). Every floor shows the same rows,
     // so these go to every hall panel. Subtopic: elevator 1 to 4.
@@ -43,9 +45,9 @@ public final class Pfd {
     public static final int HALL_PLAY_CHIME = 213;      // body: unused
 
     // Hall panel events (panel to controller). Subtopic: floor 1 to 10.
-    public static final int HALL_UP_BUTTON_PRESSED = 220;   // body: unused
-    public static final int HALL_DOWN_BUTTON_PRESSED = 221; // body: unused
-    public static final int HALL_FIRE_ALARM_PRESSED = 222;  // body: unused
+    public static final int HALL_UP_BUTTON_PRESSED = Topics.REQUEST;   // body: unused
+    public static final int HALL_DOWN_BUTTON_PRESSED = Topics.REQUEST; // body: unused
+    public static final int HALL_FIRE_ALARM_PRESSED = Topics.FIRE;  // body: unused
 
     private Pfd() {
     }

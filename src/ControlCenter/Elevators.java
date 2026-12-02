@@ -64,10 +64,13 @@ public class Elevators {
 
         if (floor > currentFloor[elevator]) {
             direction[elevator] = Direction.UP;
+            publishDirection(elevator);
         } else if (floor < currentFloor[elevator]) {
             direction[elevator] = Direction.DOWN;
+            publishDirection(elevator);
         } else {
             direction[elevator] = Direction.STOPPED;
+            publishDirection(elevator);
         }
 
         bus.publish(id, new GoToMessage(floor).toMsg(elevator));
@@ -113,6 +116,26 @@ public class Elevators {
         bus.publish(id, new GoToMessage(floor).toMsg(elevator));
     }
 
+    private void publishDirection(int elevator) {
+        Pfd.Direction cabinDirection = switch (direction[elevator]) {
+            case UP -> Pfd.Direction.UP;
+            case DOWN -> Pfd.Direction.DOWN;
+            case STOPPED -> Pfd.Direction.NONE;
+        };
+
+        bus.publish(id, new Message(
+                Pfd.CABIN_SET_DIRECTION,
+                elevator,
+                new int[]{cabinDirection.ordinal()}
+        ));
+
+        bus.publish(id, new Message(
+                Pfd.HALL_SET_ELEVATOR_DIRECTION,
+                elevator,
+                new int[]{cabinDirection.ordinal()}
+        ));
+    }
+
     private void dispatchNextStop(int elevator) {
         if (!validElevator(elevator) || !powered[elevator]) {
             return;
@@ -121,6 +144,7 @@ public class Elevators {
         if (pendingStops[elevator].isEmpty()) {
             direction[elevator] = Direction.STOPPED;
             serviceFloor[elevator] = currentFloor[elevator];
+            publishDirection(elevator);
             return;
         }
         int current = currentFloor[elevator];
@@ -167,6 +191,7 @@ public class Elevators {
                     + ": Moving " + direction[elevator]
                     + " from floor " + current
                     + " to floor " + next);
+            publishDirection(elevator);
             publishGoTo(elevator, next);
         }
     }
@@ -222,6 +247,7 @@ public class Elevators {
                     pendingStops[elevator].clear();
                     direction[elevator] = Direction.STOPPED;
                     serviceFloor[elevator] = currentFloor[elevator];
+                    publishDirection(elevator);
                 }
                 // DEBUG PRINT
                 System.out.println("Elevator " + elevator + ": " + (on ? "ON (available)" : "OFF"));

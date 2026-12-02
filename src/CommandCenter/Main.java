@@ -7,20 +7,15 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 public class Main {
+    private static final String ROUTER_IP = "127.0.0.1";
+    private static final int ROUTER_PORT = 5001;
     public static void main(String[] args) {
         boolean demo = args.length == 1 && args[0].equals("--demo");
-        if (args.length != 0 && args.length != 2 && !demo) {
-            throw new IllegalArgumentException("Usage: Main [router-host router-port | --demo]");
+        if (args.length != 0 && !demo) {
+            throw new IllegalArgumentException("Usage: Main [--demo]");
         }
-        // a host and port connect to the Router, local and demo modes use a standalone bus
-        SoftwareBus bus;
-        if (args.length == 2) {
-            int port = Integer.parseInt(args[1]);
-            if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid router port: " + port);
-            bus = new SoftwareBus(args[0], port);
-        } else {
-            bus = new SoftwareBus();
-        }
+        // connect to shared ECS SoftwareBus Router
+        SoftwareBus bus = new SoftwareBus(ROUTER_IP, ROUTER_PORT);
         // build and show the dashboard on swing
         SwingUtilities.invokeLater(() -> {
             try {

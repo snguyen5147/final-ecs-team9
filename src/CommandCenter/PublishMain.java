@@ -11,29 +11,21 @@ import java.util.List;
 import java.util.UUID;
 
 public class PublishMain {
+    private static final String ROUTER_IP = "127.0.0.1";
+    private static final int ROUTER_PORT = 5001;
     public static void main(String[] args) {
         // the bus keeps its own thread running after the demo ends
         System.exit(run(args));
     }
 
     private static int run(String[] args) {
-        String host = args.length == 2 ? args[0] : "localhost";
-        int port = 8080;
-        if (args.length == 2) {
-            try {
-                port = Integer.parseInt(args[1]);
-            } catch (NumberFormatException exception) {
-                port = 0;
-            }
-        }
-        if ((args.length != 0 && args.length != 2) || host.isBlank()
-                || host.chars().anyMatch(Character::isWhitespace) || port < 1 || port > 65535) {
-            System.err.println("Usage: PublishMain [host port]");
+        if (args.length != 0) {
+            System.err.println("Usage: PublishMain");
             return 2;
         }
-
-        System.out.printf("Connecting publisher to %s:%d...%n", host, port);
-        SoftwareBus bus = new SoftwareBus(host, port);
+        System.out.printf("Connecting publisher to %s:%d...%n",
+                ROUTER_IP, ROUTER_PORT);
+        SoftwareBus bus = new SoftwareBus(ROUTER_IP, ROUTER_PORT);
         UUID id = bus.register();
         System.out.println("Publisher ready");
 

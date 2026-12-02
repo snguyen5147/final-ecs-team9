@@ -13,25 +13,17 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 public class SubscribeMain {
-    public static void main(String[] args) throws InterruptedException {
-        String host = args.length == 2 ? args[0] : "localhost";
-        int port = 8080;
-        if (args.length == 2) {
-            try {
-                port = Integer.parseInt(args[1]);
-            } catch (NumberFormatException exception) {
-                port = 0;
-            }
+    private static final String ROUTER_IP = "127.0.0.1";
+    private static final int ROUTER_PORT = 5001;
+
+    public static void main(String[] args) {
+        if (args.length != 0) {
+            throw new IllegalArgumentException("Usage: SubscribeMain");
         }
-        if ((args.length != 0 && args.length != 2) || host.isBlank()
-                || host.chars().anyMatch(Character::isWhitespace) || port < 1 || port > 65535) {
-            System.err.println("Usage: SubscribeMain [host port]");
-            System.exit(2);
-        }
-        final String finalHost = host;
-        final int finalPort = port;
-        SwingUtilities.invokeLater(()->createAndShowGUI(finalHost, finalPort));
-    
+
+        SwingUtilities.invokeLater(
+                () -> createAndShowGUI(ROUTER_IP, ROUTER_PORT)
+        );
     }
 
     private static void createAndShowGUI (String host, int port){

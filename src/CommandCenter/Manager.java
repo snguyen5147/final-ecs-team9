@@ -36,7 +36,7 @@ public class Manager implements ElevatorController, AutoCloseable {
     private Timer demoTimer;
 
     public Manager() {
-        this(new SoftwareBus());
+        this(new SoftwareBus("127.0.0.1", 5001));
     }
 
     public Manager(SoftwareBus bus) {

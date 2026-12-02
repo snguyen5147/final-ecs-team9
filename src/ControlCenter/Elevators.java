@@ -332,6 +332,11 @@ public class Elevators {
         if (floor < 1 || floor > Manager.NUM_FLOORS) return;
 
         currentFloor[elevator] = floor;
+
+        direction[elevator] = Direction.STOPPED;
+        serviceFloor[elevator] = floor;
+        publishDirection(elevator);
+
         // DEBUG PRINT
         System.out.println("Elevator " + elevator + ": Arrived at floor " + floor);
     }

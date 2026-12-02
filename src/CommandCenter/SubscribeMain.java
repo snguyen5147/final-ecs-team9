@@ -80,7 +80,7 @@ public class SubscribeMain {
     }
 
     private static String describePower(Message message) {
-        String action = switch (message.body()) {
+        String action = switch (message.body()[0]) {
             case 0 -> "power off";
             case 1 -> "power on";
             default -> "unexpected power command";
@@ -89,7 +89,7 @@ public class SubscribeMain {
     }
 
     private static String describeFire(Message message) {
-        String action = switch (message.body()) {
+        String action = switch (message.body()[0]) {
             case 0 -> "reset fire";
             case 1 -> "test alarm";
             case 2 -> "activate fire";

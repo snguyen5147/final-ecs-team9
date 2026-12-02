@@ -115,7 +115,7 @@ public class Manager implements ElevatorController, AutoCloseable {
     private synchronized void publish(int topic, int subtopic, int body) {
         busWorker.execute(() -> {
             System.out.println("GUI sent -> Topic: " + topic + " | Subtopic: " + subtopic + " | Body: " + body);
-            bus.publish(id, new Message(topic, subtopic, body));
+            bus.publish(id, new Message(topic, subtopic, new int[]{body}));
         });
     }
 
@@ -159,7 +159,7 @@ public class Manager implements ElevatorController, AutoCloseable {
 private void updateStatus(Message message) {
     ElevatorGridPanel grid = gui.getElevatorGrid();
     int elevator = message.subtopic();
-    int value = message.body();
+    int value = message.body()[0];
 
     switch (message.topic()) {
         case Topics.ELEVATOR_START -> {

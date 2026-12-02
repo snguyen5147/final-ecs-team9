@@ -71,38 +71,38 @@ public class PublishMain {
         return List.of(
                 new Step("Set all four elevators to floor 1, powered on and idle, with doors closed and alerts clear.", initialReports()),
                 new Step("Move elevators 1 and 2 up to floors 7 and 4.", List.of(
-                        new Message(ElevatorMessages.DIRECTION, 1, 1),
-                        new Message(ElevatorMessages.DIRECTION, 2, 1),
-                        new Message(ElevatorMessages.FLOOR, 1, 7),
-                        new Message(ElevatorMessages.FLOOR, 2, 4))),
+                        new Message(ElevatorMessages.DIRECTION, 1, new int[]{1}),
+                        new Message(ElevatorMessages.DIRECTION, 2, new int[]{1}),
+                        new Message(ElevatorMessages.FLOOR, 1, new int[]{7}),
+                        new Message(ElevatorMessages.FLOOR, 2, new int[]{4}))),
                 new Step("Stop both elevators and open elevator 1's doors.", List.of(
-                        new Message(ElevatorMessages.DIRECTION, 1, 0),
-                        new Message(ElevatorMessages.DIRECTION, 2, 0),
-                        new Message(ElevatorMessages.DOORS, 1, 1))),
+                        new Message(ElevatorMessages.DIRECTION, 1, new int[]{0}),
+                        new Message(ElevatorMessages.DIRECTION, 2, new int[]{0}),
+                        new Message(ElevatorMessages.DOORS, 1, new int[]{1}))),
                 new Step("Show overweight in elevator 1, door ajar in elevator 2, power off in elevator 3, and fire active.", List.of(
-                        new Message(ElevatorMessages.OVERWEIGHT, 1, 1),
-                        new Message(ElevatorMessages.DOOR_AJAR, 2, 1),
-                        new Message(ElevatorMessages.POWER, 3, 0),
-                        new Message(ElevatorMessages.FIRE_STATUS, 0, 1))),
+                        new Message(ElevatorMessages.OVERWEIGHT, 1, new int[]{1}),
+                        new Message(ElevatorMessages.DOOR_AJAR, 2, new int[]{1}),
+                        new Message(ElevatorMessages.POWER, 3, new int[]{0}),
+                        new Message(ElevatorMessages.FIRE_STATUS, 0, new int[]{1}))),
                 new Step("Clear the alerts, restore elevator 3's power, and close elevator 1's doors.", List.of(
-                        new Message(ElevatorMessages.OVERWEIGHT, 1, 0),
-                        new Message(ElevatorMessages.DOOR_AJAR, 2, 0),
-                        new Message(ElevatorMessages.POWER, 3, 1),
-                        new Message(ElevatorMessages.FIRE_STATUS, 0, 0),
-                        new Message(ElevatorMessages.DOORS, 1, 0))));
+                        new Message(ElevatorMessages.OVERWEIGHT, 1, new int[]{0}),
+                        new Message(ElevatorMessages.DOOR_AJAR, 2, new int[]{0}),
+                        new Message(ElevatorMessages.POWER, 3, new int[]{1}),
+                        new Message(ElevatorMessages.FIRE_STATUS, 0, new int[]{0}),
+                        new Message(ElevatorMessages.DOORS, 1, new int[]{0}))));
     }
 
     private static List<Message> initialReports() {
         List<Message> reports = new ArrayList<>();
         for (int elevator = 1; elevator <= 4; elevator++) {
-            reports.add(new Message(ElevatorMessages.FLOOR, elevator, 1));
-            reports.add(new Message(ElevatorMessages.POWER, elevator, 1));
-            reports.add(new Message(ElevatorMessages.DIRECTION, elevator, 0));
-            reports.add(new Message(ElevatorMessages.DOORS, elevator, 0));
-            reports.add(new Message(ElevatorMessages.OVERWEIGHT, elevator, 0));
-            reports.add(new Message(ElevatorMessages.DOOR_AJAR, elevator, 0));
+            reports.add(new Message(ElevatorMessages.FLOOR, elevator, new int[]{1}));
+            reports.add(new Message(ElevatorMessages.POWER, elevator, new int[]{1}));
+            reports.add(new Message(ElevatorMessages.DIRECTION, elevator, new int[]{0}));
+            reports.add(new Message(ElevatorMessages.DOORS, elevator, new int[]{0}));
+            reports.add(new Message(ElevatorMessages.OVERWEIGHT, elevator, new int[]{0}));
+            reports.add(new Message(ElevatorMessages.DOOR_AJAR, elevator, new int[]{0}));
         }
-        reports.add(new Message(ElevatorMessages.FIRE_STATUS, 0, 0));
+        reports.add(new Message(ElevatorMessages.FIRE_STATUS, 0, new int[]{0}));
         return reports;
     }
 

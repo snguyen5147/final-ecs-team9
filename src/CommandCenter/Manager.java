@@ -30,7 +30,6 @@ public class Manager implements ElevatorController, AutoCloseable {
     private final SoftwareBus bus;
     private final CommandCenter gui;
     private final ScheduledExecutorService busWorker;
-    private final boolean[] hasDirectionReport = new boolean[ElevatorGridPanel.NUM_ELEVATORS + 1];
     private UUID id;
     private JFrame frame;
     private Timer demoTimer;
@@ -167,9 +166,19 @@ private void updateStatus(Message message) {
             if (value == 0 || value == 1) gui.setPowered(elevator, value == 0);
         }
         case Topics.ARRIVED -> {
-            // See note below: TDT lists 3 values (Floor, Motion, Direction) for a single int body
-            if (value >= 1 && value <= ElevatorGridPanel.NUM_FLOORS) {
-                grid.moveElevator(elevator, value, !hasDirectionReport[elevator]);
+            // decode floor, stopped status, and direction from message body
+            int floor = value >> 2;
+            boolean stopped = (value & 2) != 0;
+            boolean movingUp = (value & 1) != 0;
+            if (floor >= 1 && floor <= ElevatorGridPanel.NUM_FLOORS) {
+                grid.moveElevator(elevator, floor, false);
+                if (stopped) {
+                    grid.setDirection(elevator, ElevatorCar.Direction.IDLE);
+                } else if (movingUp) {
+                    grid.setDirection(elevator, ElevatorCar.Direction.UP);
+                } else {
+                    grid.setDirection(elevator, ElevatorCar.Direction.DOWN);
+                }
             }
         }
         case Topics.DOOR_STATE -> {

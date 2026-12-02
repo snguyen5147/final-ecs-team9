@@ -3,7 +3,7 @@ package CommandCenter;
 import SoftwareBus.Message;
 import SoftwareBus.SoftwareBus;
 import SoftwareBus.Topics;
-
+import ElevatorController.messages.DoorStateMessage;
 
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
@@ -182,8 +182,15 @@ private void updateStatus(Message message) {
             }
         }
         case Topics.DOOR_STATE -> {
-            // TDT 2.3: Open = 1, Closed = 0
-            if (value == 0 || value == 1) grid.setDoorsOpen(elevator, value == 1);
+            boolean doorsOpen =
+                    value == DoorStateMessage.Body.OPENING
+                            || value == DoorStateMessage.Body.CLOSING
+                            || value == DoorStateMessage.Body.FULLY_OPEN
+                            || value == DoorStateMessage.Body.STOPPED;
+            if (value >= DoorStateMessage.Body.OPENING
+                    && value <= DoorStateMessage.Body.STOPPED) {
+                grid.setDoorsOpen(elevator, doorsOpen);
+            }
         }
         case Topics.OBSTRUCTION -> {
             // TDT 2.3: On = 1, Off = 0

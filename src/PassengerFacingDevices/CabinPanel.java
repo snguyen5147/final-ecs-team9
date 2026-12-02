@@ -93,7 +93,8 @@ public class CabinPanel extends VBox {
 
         PanelParts.listen(bus, busId, elevator, this::handle,
                 Pfd.CABIN_SET_FLOOR, Pfd.CABIN_SET_DIRECTION, Pfd.CABIN_SET_MESSAGE,
-                Pfd.CABIN_SET_BUTTON_LIGHT, Pfd.CABIN_CLEAR_BUTTON_LIGHTS, Pfd.CABIN_SET_BUZZER);
+                Pfd.CABIN_SET_BUTTON_LIGHT, Pfd.CABIN_CLEAR_BUTTON_LIGHTS,
+                Pfd.CABIN_CLEAR_BUTTON, Pfd.CABIN_SET_BUZZER);
     }
 
     public int getElevator() {
@@ -178,6 +179,7 @@ public class CabinPanel extends VBox {
             }
             case Pfd.CABIN_SET_BUTTON_LIGHT -> setButtonLight(Math.abs(body), body > 0);
             case Pfd.CABIN_CLEAR_BUTTON_LIGHTS -> clearButtonLights();
+            case Pfd.CABIN_CLEAR_BUTTON -> setButtonLight(body, false);
             case Pfd.CABIN_SET_BUZZER -> setBuzzer(body != 0);
             default -> {
             }

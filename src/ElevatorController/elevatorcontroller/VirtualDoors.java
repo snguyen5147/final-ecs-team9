@@ -5,12 +5,15 @@ import SoftwareBus.Topics;
 import ElevatorController.common.SoftwareBusApi;
 import ElevatorController.messages.*;
 
+import PassengerFacingDevices.Pfd;
+
 import java.util.UUID;
 
 public class VirtualDoors implements DoorApi{
     private int doorState = DoorStateMessage.Body.FULLY_CLOSED;
     private boolean obstructed = false;
     private boolean overloaded = false;
+    private boolean buzzerOn = false;
     private SoftwareBusApi bus;
     private final UUID id;
     private final int elevatorNum;
@@ -55,6 +58,7 @@ public class VirtualDoors implements DoorApi{
     @Override
     public boolean isObstructed() {
         updateObstructed();
+        updateBuzzer();
         return obstructed;
     }
 
@@ -73,6 +77,7 @@ public class VirtualDoors implements DoorApi{
     @Override
     public boolean isOverloaded() {
         updateOverloaded();
+        updateBuzzer();
         return overloaded;
     }
 
@@ -82,6 +87,20 @@ public class VirtualDoors implements DoorApi{
         while(msg != null) {
             overloaded = (overloadedMessage.fromBody(msg.body()[0])).isOverweight();
             msg = bus.getMsg(id, overloadedMessage.topic(), elevatorNum);
+        }
+    }
+
+    private void updateBuzzer() {
+        boolean shouldBuzz = obstructed || overloaded;
+
+        if(shouldBuzz != buzzerOn) {
+            buzzerOn = shouldBuzz;
+
+            bus.publish(id, new Message(
+                    Pfd.CABIN_SET_BUZZER,
+                    elevatorNum,
+                    new int[]{buzzerOn ? 1 : 0}
+            ));
         }
     }
 

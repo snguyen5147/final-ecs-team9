@@ -112,6 +112,12 @@ public class Elevators {
 //        }
     }
 
+    public void clearPendingStops() {
+        for (int elevator = 1; elevator <= Manager.NUM_ELEVATORS; elevator++) {
+            pendingStops[elevator].clear();
+        }
+    }
+
     private void publishGoTo(int elevator, int floor) {
         bus.publish(id, new GoToMessage(floor).toMsg(elevator));
     }

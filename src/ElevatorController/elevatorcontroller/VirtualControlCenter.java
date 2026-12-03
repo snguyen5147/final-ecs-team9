@@ -33,6 +33,15 @@ public class VirtualControlCenter implements ControlCenterApi {
     public Optional<ElevatorCommand> receiveCommand() {
         pollFireStatus();
         if (fireActive) {
+            // discard normal commands while fire response active
+            var goToMsg = new GoToMessage(1);
+            while (bus.getMsg(id, goToMsg.topic(), elevatorNum) != null) {
+                // discard queued GoTo commands
+            }
+            var serviceMsg = new ServiceMessage(1);
+            while (bus.getMsg(id, serviceMsg.topic(), elevatorNum) != null) {
+                // discard queued Service commands
+            }
             return Optional.of(new ElevatorCommand.FireResponse());
         }
         ElevatorCommand elevatorCommand;

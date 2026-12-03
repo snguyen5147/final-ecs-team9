@@ -1,9 +1,7 @@
 package ControlCenter;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 public class Manager {
 
@@ -20,7 +18,7 @@ public class Manager {
 
     // tracks which elevator is assigned to each hall request
     private final Map<String, Integer> assignedFloorCalls = new HashMap<>();
-    private final Set<Integer> fireServiced = new HashSet<>();
+    private boolean fireModeStarted = false;
 
     // Creates the Manager with the components it works with.
     public Manager(FireAlarm fireAlarm, CabinCalls cabinCalls,
@@ -54,12 +52,19 @@ public class Manager {
 
         // 2. fire alarm overrides normal operation
         if (fireAlarm.isFireActive()) {
-            handleFire();
+            if (!fireModeStarted) {
+                assignedFloorCalls.clear();
+                elevators.clearPendingStops();
+                fireModeStarted = true;
+                System.out.println("Control Center: Fire response activated.");
+            }
             return;
         }
-
-        // fire alarm has cleared; reset fire service tracking
-        fireServiced.clear();
+        // fire alarm has cleared
+        if (fireModeStarted) {
+            fireModeStarted = false;
+            System.out.println("Control Center: Fire response cleared.");
+        }
 
         // 3. check if elevators have arrived at destinations
         for (int e = 1; e <= NUM_ELEVATORS; e++) {
@@ -78,27 +83,6 @@ public class Manager {
             int floor = Integer.parseInt(parts[0]);
             Direction direction = Direction.valueOf(parts[1]);
             serveFloorCall(floor, direction);
-        }
-    }
-
-    // fire alarm is active.
-    private void handleFire() {
-        for (int e = 1; e <= NUM_ELEVATORS; e++) {
-            if (!elevators.isPoweredOn(e)) {
-                continue;
-            }
-            int current = elevators.getCurrentFloor(e);
-            int destination = elevators.getServiceFloor(e);
-            // elevator reached floor 1
-            if (current == 1 && elevators.getDirection(e) == Direction.STOPPED) {
-                if (!fireServiced.contains(e)) {
-                    elevators.serviceAtFloor(e, 1);
-                    fireServiced.add(e);
-                }
-            } else if (destination != 1) {
-                // send elevator to floor 1
-                sendTo(e,1);
-            }
         }
     }
 

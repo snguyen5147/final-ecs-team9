@@ -97,6 +97,10 @@ public class Manager {
         );
         controller.start();
         // begin receiving SoftwareBus messages
+
+        publishSensorStatus(Topics.OBSTRUCTION, false);
+        publishSensorStatus(Topics.OVERWEIGHT, false);
+
         startBusPolling();
     }
 
